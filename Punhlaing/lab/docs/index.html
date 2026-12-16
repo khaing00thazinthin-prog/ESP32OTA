@@ -1,10 +1,276 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>iNteli OTA Management</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iNteli OTA Device Management</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: #e5e7eb;
+}
+
+header {
+  background: #182438;
+  padding: 22px;
+  border-bottom: 1px solid #34445b;
+}
+
+header h1 {
+  margin: 0;
+  color: #38bdf8;
+}
+
+header p { color: #94a3b8; }
+
+.container {
+  max-width: 1100px;
+  margin: auto;
+  padding: 22px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+  gap: 15px;
+}
+
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.card h2 {
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.panel {
+  margin-top: 24px;
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th, td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #334155;
+}
+
+th { color: #38bdf8; }
+
+.status {
+  color: #fbbf24;
+  font-weight: bold;
+}
+
+button {
+  background: #0284c7;
+  border: 0;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+  background: #0369a1;
+}
+
+input[type=checkbox] {
+  width: 17px;
+  height: 17px;
+}
+
+input[type=text] {
+  background: #0f172a;
+  color: white;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 10px;
+  max-width: 100%;
+}
+
+.note {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 25px;
+}
+</style>
 </head>
+
 <body>
-    <h1>iNteli OTA Device Management</h1>
-    <p>Dashboard installation successful!</p>
+
+<header>
+  <h1>iNteli OTA Management</h1>
+  <p>ESP32 Remote Device Management Dashboard</p>
+</header>
+
+<div class="container">
+
+  <div class="cards">
+    <div class="card">
+      <div>Total Devices</div>
+      <h2 id="total">5</h2>
+    </div>
+
+    <div class="card">
+      <div>Online Devices</div>
+      <h2 id="online">0</h2>
+    </div>
+
+    <div class="card">
+      <div>Offline Devices</div>
+      <h2 id="offline">0</h2>
+    </div>
+
+    <div class="card">
+      <div>Firmware Version</div>
+      <h2>1.0.1</h2>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Device Management</h2>
+
+    <input
+      type="text"
+      id="search"
+      placeholder="Search device..."
+      oninput="renderDevices()"
+    >
+
+    <br><br>
+
+    <button onclick="selectAll(true)">Select All</button>
+    <button onclick="selectAll(false)">Clear Selection</button>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Select</th>
+          <th>Device ID</th>
+          <th>Firmware</th>
+          <th>Connection</th>
+          <th>OTA Action</th>
+        </tr>
+      </thead>
+      <tbody id="deviceList"></tbody>
+    </table>
+
+    <br>
+    <button disabled id="otaButton">
+      Remote OTA (MQTT setup required)
+    </button>
+
+    <p class="note">
+      MQTT is not connected yet. OTA commands are disabled.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>OTA Information</h2>
+    <p>Latest GitHub firmware: <b>1.0.1</b></p>
+    <p>Current OTA status: Waiting for MQTT configuration</p>
+    <p class="note">
+      Live status and OTA history will be enabled after backend
+      and MQTT integration.
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  iNteli ESP32 OTA Management System
+</footer>
+
+<script>
+const devices = [
+  {id:"ESP32_001", version:"1.0.1", online:false},
+  {id:"ESP32_002", version:"1.0.1", online:false},
+  {id:"ESP32_003", version:"1.0.1", online:false},
+  {id:"ESP32_004", version:"1.0.1", online:false},
+  {id:"ESP32_005", version:"1.0.1", online:false}
+];
+
+function renderDevices() {
+  const search = document.getElementById("search")
+    .value.toLowerCase();
+
+  const list = document.getElementById("deviceList");
+  list.innerHTML = "";
+
+  devices.filter(d => d.id.toLowerCase().includes(search))
+    .forEach(d => {
+      const tr = document.createElement("tr");
+
+      const td1 = document.createElement("td");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.dataset.id = d.id;
+      checkbox.className = "deviceSelect";
+      td1.appendChild(checkbox);
+
+      const td2 = document.createElement("td");
+      td2.textContent = d.id;
+
+      const td3 = document.createElement("td");
+      td3.textContent = d.version;
+
+      const td4 = document.createElement("td");
+      td4.className = "status";
+      td4.textContent = d.online ? "Online" : "Not connected";
+
+      const td5 = document.createElement("td");
+      const button = document.createElement("button");
+      button.textContent = "OTA";
+      button.disabled = true;
+      button.title = "MQTT integration required";
+      td5.appendChild(button);
+
+      [td1,td2,td3,td4,td5].forEach(td => tr.appendChild(td));
+      list.appendChild(tr);
+    });
+
+  document.getElementById("total").textContent = devices.length;
+  document.getElementById("online").textContent =
+    devices.filter(d => d.online).length;
+  document.getElementById("offline").textContent =
+    devices.filter(d => !d.online).length;
+}
+
+function selectAll(value) {
+  document.querySelectorAll(".deviceSelect")
+    .forEach(cb => cb.checked = value);
+}
+
+renderDevices();
+</script>
+
 </body>
 </html>

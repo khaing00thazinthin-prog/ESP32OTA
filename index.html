@@ -43,6 +43,13 @@ footer{text-align:center;color:#8793a3;font-size:12px;padding:25px 10px}
 <article class="module"><div class="symbol">≡</div><div><h3>Device Logs</h3><p>Planned Wi-Fi, MQTT, sensor and firmware error logs from connected ESP32 devices.</p><span class="tag">Coming next</span></div></article>
 </section>
 <div class="note"><strong>Development note:</strong> This is the dashboard entry page. Summary values are placeholders, not live device readings. Live status, OTA commands, history and logs require MQTT/backend integration. OTA controls are not active yet.</div>
+
+<section class="module" style="display:block;margin-top:20px">
+  <h2>Live MQTT Device Status</h2>
+  <p id="bridge-status">Connecting to iNteli bridge...</p>
+  <div id="live-devices"></div>
+</section>
+
 </main>
 <footer>iNteli ESP32 OTA Management · Main dashboard</footer>
 </body>
